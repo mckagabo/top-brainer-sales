@@ -120,7 +120,8 @@ if (!havePerms.some(p => p.collection === 'directus_users' && p.action === 'read
   await api('POST', '/permissions', { policy: policy.id, collection: 'directus_users', action: 'read', fields: ['id', 'first_name', 'email'], permissions: { id: { _eq: '$CURRENT_USER' } } });
 
 const users = await api('GET', '/users?limit=-1&fields=id,email');
-if (!users.some(u => u.email === process.env.AGENT_EMAIL))
+// A demo agent for local development, only when both values are set. Leave them out in production.
+if (process.env.AGENT_EMAIL && process.env.AGENT_PASSWORD && !users.some(u => u.email === process.env.AGENT_EMAIL))
   await api('POST', '/users', { email: process.env.AGENT_EMAIL, password: process.env.AGENT_PASSWORD, first_name: 'Radhika', role: role.id });
 if (!users.some(u => u.email === 'web-service@example.com')) {
   const [admin] = await api('GET', '/roles?filter[name][_eq]=Administrator');
