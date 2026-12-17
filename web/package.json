@@ -1,0 +1,35 @@
+{
+  "name": "coldcall-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "setup": "node --env-file=../.env scripts/setup.mjs",
+    "import": "node --env-file=../.env scripts/import.mjs"
+  },
+  "dependencies": {
+    "@next/env": "^15.5.31",
+    "@twilio/voice-sdk": "^2.19.1",
+    "exceljs": "^4.4.0",
+    "imapflow": "1.7.8",
+    "libphonenumber-js": "^1.13.18",
+    "mailparser": "3.15.5",
+    "next": "^15.5.31",
+    "nodemailer": "6.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "twilio": "^5.13.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.18",
+    "@types/mailparser": "^3.10.0",
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^6.4.24",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "4.1.18",
+    "typescript": "^5.9.3"
+  }
+}

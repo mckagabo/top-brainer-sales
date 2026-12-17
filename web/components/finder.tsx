@@ -1,0 +1,75 @@
+'use client';
+import { useState, useTransition } from 'react';
+import { addSearchCountry, decide, findProspects, removeSearchCountry } from '@/app/find-actions';
+import { Thinking } from './thinking';
+
+type Row = { taken: string | null; id: number; name: string; address: string | null; phone: string | null; website: string | null; fit: string | null; why: string | null };
+const rank = (f: string | null) => ['High', 'Medium', 'Low'].indexOf(f ?? '') + 1 || 4;
+const tone: Record<string, string> = { High: 'bg-green-50 text-green-800', Medium: 'bg-amber-50 text-amber-800', Low: 'bg-slate-100 text-slate-600' };
+
+export function Finder({ rows, team, countries, builtIn, all, limits }: { limits: { used: number; daily: number; waiting: number; cap: number } | null; rows: Row[]; team: { id: string; name: string }[]; countries: string[]; builtIn: string[]; all: string[] }) {
+  const [area, setArea] = useState('');
+  const [managing, setManaging] = useState(false);
+  const [changing, change] = useTransition();
+  const [query, setQuery] = useState('');
+  const [country, setCountry] = useState('Canada');
+  const [owner, setOwner] = useState('');
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [searching, search] = useTransition();
+  const [saving, save] = useTransition();
+  const act = (id: number, add: boolean) => save(async () => {
+    setError(''); setMessage('');
+    const r = await decide(id, add, owner);
+    if (r.error) setError(r.error);
+  });
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-semibold">Find new prospects</h1>
+      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); search(async () => {
+        setError(''); setMessage('');
+        const r = await findProspects(query, country, area);
+        setError(r.error ?? ''); setMessage(r.message ?? '');
+      }); }}>
+        <input className="!w-auto min-w-64 flex-1" placeholder="What? e.g. nursing colleges" aria-label="What to search for" value={query} onChange={e => setQuery(e.target.value)} />
+        <input className="!w-56" placeholder="Where? e.g. Calgary (optional)" aria-label="Area" value={area} onChange={e => setArea(e.target.value)} />
+        <select className="!w-44" aria-label="Country" value={country} onChange={e => setCountry(e.target.value)}>{countries.map(c => <option key={c}>{c}</option>)}</select>
+        <button className="btn" disabled={searching || !query.trim()}>{searching ? 'Searching…' : 'Search Google'}</button>
+      </form>
+      {limits && <p className="text-sm text-slate-500">{Math.max(0, limits.daily - limits.used)} of {limits.daily} searches left today · {limits.waiting} of {limits.cap} added schools waiting for your first call or email</p>}
+      {!limits && <div className="text-sm">
+        <button type="button" className="text-indigo-700 hover:underline" aria-expanded={managing} onClick={() => setManaging(!managing)}>{managing ? 'Done with countries' : '+ Add or remove a country'}</button>
+        {managing && <div className="card mt-2 space-y-3">
+          <label className="block">Add a country<select value="" disabled={changing} onChange={e => { const name = e.target.value; change(async () => {
+            setError(''); setMessage('');
+            const r = await addSearchCountry(name);
+            if (r.error) setError(r.error); else setCountry(name);
+          }); }}><option value="" disabled>Choose a country…</option>{all.filter(c => !countries.includes(c)).map(c => <option key={c}>{c}</option>)}</select></label>
+          <ul className="flex flex-wrap gap-2">{countries.map(c => <li key={c} className="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1">{c}
+            {!builtIn.includes(c) && <button type="button" aria-label={`Remove ${c}`} disabled={changing} onClick={() => change(async () => {
+              setError('');
+              const r = await removeSearchCountry(c);
+              if (r.error) setError(r.error); else if (country === c) setCountry('Canada');
+            })}>✕</button>}</li>)}</ul>
+        </div>}
+      </div>}
+      {searching && <Thinking lines={5} steps={['Searching Google', 'Removing the ones you already have', 'Checking how well each one fits TopBrainer', 'Scoring them', 'Almost ready']} />}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {message && <p className="text-sm text-slate-600">{message}</p>}
+      {rows.length > 0 && !limits && <label className="flex items-center gap-2 text-sm text-slate-500">When I click Add, give the prospect to
+        <select className="!w-52" value={owner} onChange={e => setOwner(e.target.value)}><option value="">Nobody yet</option>
+          {team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>}
+      <ul className="space-y-2">{[...rows].sort((a, b) => Number(!!a.taken) - Number(!!b.taken) || rank(a.fit) - rank(b.fit)).map(r => (
+        <li key={r.id} className="card flex flex-wrap items-start gap-3 text-sm">
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="font-medium">{r.name} <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${r.taken ? tone.Low : tone[r.fit ?? ''] ?? tone.Low}`}>{r.taken ?? (r.fit ? `${r.fit} fit` : 'Not scored')}</span></p>
+            {r.why && <p>{r.why}</p>}
+            <p className="text-slate-500">{[r.address, r.phone].filter(Boolean).join(' · ')}{r.website && <> · <a className="text-indigo-700 hover:underline" href={r.website} target="_blank" rel="noreferrer">Website</a></>}</p>
+          </div>
+          {!r.taken && <button className="btn" disabled={saving} onClick={() => act(r.id, true)}>Add</button>}
+          <button className="btn-quiet" disabled={saving} onClick={() => act(r.id, false)}>Skip</button>
+        </li>))}</ul>
+      {!rows.length && <p className="text-sm text-slate-500">Nothing waiting for you. Search above, and the results will stay here until you add or skip them.</p>}
+    </div>
+  );
+}

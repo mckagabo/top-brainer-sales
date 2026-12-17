@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+*.tsbuildinfo
+.DS_Store
+*.xlsx
+backups/
+
+# data and local files
+*.sql
+*.sql.gz
+*.csv
+.claude/

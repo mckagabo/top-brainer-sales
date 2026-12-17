@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* TopBrainer look: black and white with the green accent from topbrainer.com.
+   "slate" is the neutral scale and "indigo" the accent; both switch with the theme. */
+@theme {
+  --color-surface: #ffffff;
+  --color-primary: #0a0a0a;
+  --color-on-primary: #fafafa;
+  --color-primary-hover: #2b2b2b;
+  --color-brand: #3ecf8e;
+  --color-slate-50: #f7f7f7;
+  --color-slate-100: #efefef;
+  --color-slate-200: #e5e5e5;
+  --color-slate-300: #d4d4d4;
+  --color-slate-400: #8f8f8f;
+  --color-slate-500: #6b6b6b;
+  --color-slate-600: #525252;
+  --color-slate-700: #404040;
+  --color-slate-800: #262626;
+  --color-slate-900: #0a0a0a;
+  --color-indigo-50: #e8f8f0;
+  --color-indigo-600: #0b7a50;
+  --color-indigo-700: #0b7a50;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  :root.dark {
+    color-scheme: dark;
+    --color-surface: #141414;
+    --color-primary: #fafafa;
+    --color-on-primary: #0a0a0a;
+    --color-primary-hover: #d9d9d9;
+    --color-slate-50: #0a0a0a;
+    --color-slate-100: #1f1f1f;
+    --color-slate-200: #272727;
+    --color-slate-300: #383838;
+    --color-slate-400: #7d7d7d;
+    --color-slate-500: #a1a1a1;
+    --color-slate-600: #b8b8b8;
+    --color-slate-700: #d4d4d4;
+    --color-slate-800: #e5e5e5;
+    --color-slate-900: #fafafa;
+    --color-indigo-50: #0e271c;
+    --color-indigo-600: #3ecf8e;
+    --color-indigo-700: #3ecf8e;
+    --color-red-50: #331111; --color-red-100: #421515;
+    --color-red-600: #f87171; --color-red-700: #fca5a5; --color-red-800: #fecaca;
+    --color-amber-50: #2e2408; --color-amber-100: #3a2e0a;
+    --color-amber-700: #fbbf24; --color-amber-800: #fcd34d; --color-amber-900: #fde68a;
+    --color-green-50: #0c2619; --color-green-100: #10301f;
+    --color-green-700: #4ade80; --color-green-800: #86efac;
+  }
+  body { @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200; }
+  input:not([type=hidden]), select, textarea { @apply w-full rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm outline-none transition-shadow placeholder:text-slate-400 focus:border-brand focus:ring-3 focus:ring-brand/20; }
+  input[type=checkbox] { accent-color: var(--color-brand); }
+}
+@utility btn { @apply rounded-full bg-primary px-4 py-2 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40; }
+@utility btn-quiet { @apply rounded-full border border-slate-300 bg-surface px-3 py-1.5 text-sm transition-colors hover:bg-slate-100 disabled:opacity-40; }
+@utility card { @apply rounded-2xl border border-slate-200 bg-surface p-5; }

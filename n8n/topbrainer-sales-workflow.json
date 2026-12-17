@@ -1,0 +1,54 @@
+{
+  "name": "TopBrainer sales assistant",
+  "nodes": [
+    {
+      "id": "b7a1f2c0-0001-4000-8000-000000000001",
+      "name": "From the sales app",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "b7a1f2c0-0001-4000-8000-0000000000aa",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "topbrainer-sales",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "b7a1f2c0-0001-4000-8000-000000000002",
+      "name": "Ask OpenClaw",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-OPENCLAW-ADDRESS/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'openclaw/topbrainer-sales', messages: [{ role: 'user', content: $json.body.prompt }] }) }}",
+        "options": { "timeout": 90000 }
+      }
+    },
+    {
+      "id": "b7a1f2c0-0001-4000-8000-000000000003",
+      "name": "Back to the sales app",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [560, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ text: $json.choices[0].message.content }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "From the sales app": { "main": [[{ "node": "Ask OpenClaw", "type": "main", "index": 0 }]] },
+    "Ask OpenClaw": { "main": [[{ "node": "Back to the sales app", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

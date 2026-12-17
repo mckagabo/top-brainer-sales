@@ -1,0 +1,82 @@
+# TopBrainer Sales, production: database + Directus + the web app.
+#   Start or update:  docker compose -f docker-compose.prod.yml up -d --build
+#   Stop:             docker compose -f docker-compose.prod.yml down
+# Reads its settings from the .env file next to it.
+# Both ports listen on 127.0.0.1 only: put your https proxy in front of the web port.
+name: topbrainer-sales
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: coldcall
+      POSTGRES_DB: coldcall
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U coldcall"]
+      interval: 5s
+      retries: 20
+
+  directus:
+    image: directus/directus:11.17.4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DIRECTUS_PORT:-8065}:8055"
+    environment:
+      SECRET: ${DIRECTUS_SECRET:?set DIRECTUS_SECRET in .env}
+      DB_CLIENT: pg
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: coldcall
+      DB_USER: coldcall
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      PUBLIC_URL: http://localhost:${DIRECTUS_PORT:-8065}
+      ACCESS_TOKEN_TTL: 12h
+      WEBSOCKETS_ENABLED: "false"
+      TELEMETRY: "false"
+    volumes:
+      - uploads:/directus/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8055/server/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # Runs once on every start: creates any missing tables and permissions, then exits.
+  setup:
+    build: ./web
+    image: topbrainer-sales-web
+    restart: "no"
+    env_file: .env
+    environment:
+      DIRECTUS_URL: http://directus:8055
+    command: ["node", "scripts/setup.mjs"]
+    depends_on:
+      directus:
+        condition: service_healthy
+
+  web:
+    image: topbrainer-sales-web
+    pull_policy: never
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DIRECTUS_URL: http://directus:8055
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3100}:3100"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
+  uploads:
