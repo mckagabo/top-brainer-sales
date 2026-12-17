@@ -22,7 +22,10 @@ export default async function Prospects({ searchParams }: { searchParams: Promis
     <div className="space-y-4">
       <div className="flex items-baseline gap-3"><h1 className="text-xl font-semibold">Prospects</h1>
         <span className="text-sm text-slate-500">{rows.length} shown</span>
-        <Link href="/new" className="btn-quiet ml-auto self-center">+ Add a prospect</Link>
+        <span className="ml-auto" />
+        {admin && <><a href="/api/prospects/export" download className="btn-quiet self-center">Download Excel</a>
+          <Link href="/prospects/import" className="btn-quiet self-center">Upload Excel</Link></>}
+        <Link href="/new" className="btn-quiet self-center">+ Add a prospect</Link>
         <Link href="/next" prefetch={false} className="btn self-center">Give me my next prospect</Link></div>
       <form className="flex gap-2">
         <input name="q" placeholder="Search name, city, notes…" defaultValue={q} />
