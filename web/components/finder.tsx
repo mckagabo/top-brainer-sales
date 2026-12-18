@@ -1,14 +1,17 @@
 'use client';
 import { useState, useTransition } from 'react';
-import { addSearchCountry, decide, findProspects, removeSearchCountry } from '@/app/find-actions';
+import { mentionedCountries } from '@/lib/country-mentions';
+import { addSearchCountry, decide, findFromWords, findProspects, removeSearchCountry } from '@/app/find-actions';
 import { Thinking } from './thinking';
 
 type Row = { taken: string | null; id: number; name: string; address: string | null; phone: string | null; website: string | null; fit: string | null; why: string | null };
 const rank = (f: string | null) => ['High', 'Medium', 'Low'].indexOf(f ?? '') + 1 || 4;
 const tone: Record<string, string> = { High: 'bg-green-50 text-green-800', Medium: 'bg-amber-50 text-amber-800', Low: 'bg-slate-100 text-slate-600' };
 
-export function Finder({ rows, team, countries, builtIn, all, limits }: { limits: { used: number; daily: number; waiting: number; cap: number } | null; rows: Row[]; team: { id: string; name: string }[]; countries: string[]; builtIn: string[]; all: string[] }) {
+export function Finder({ rows, team, countries, builtIn, all, names, limits }: { names: string[]; limits: { used: number; daily: number; waiting: number; cap: number } | null; rows: Row[]; team: { id: string; name: string }[]; countries: string[]; builtIn: string[]; all: string[] }) {
   const [area, setArea] = useState('');
+  const [words, setWords] = useState('');
+  const [byWords, setByWords] = useState(false);
   const [managing, setManaging] = useState(false);
   const [changing, change] = useTransition();
   const [query, setQuery] = useState('');
@@ -18,6 +21,8 @@ export function Finder({ rows, team, countries, builtIn, all, limits }: { limits
   const [message, setMessage] = useState('');
   const [searching, search] = useTransition();
   const [saving, save] = useTransition();
+  const mentioned = mentionedCountries(`${query} ${area}`, names);
+  const clash = mentioned.length && !mentioned.includes(country) ? mentioned[0] : '';
   const act = (id: number, add: boolean) => save(async () => {
     setError(''); setMessage('');
     const r = await decide(id, add, owner);
@@ -26,7 +31,19 @@ export function Finder({ rows, team, countries, builtIn, all, limits }: { limits
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Find new prospects</h1>
-      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); search(async () => {
+      <form className="space-y-2" onSubmit={e => { e.preventDefault(); setByWords(true); search(async () => {
+        setError(''); setMessage('');
+        const r = await findFromWords(words);
+        setError(r.error ?? ''); setMessage(r.message ?? '');
+      }); }}>
+        <label className="block text-sm text-slate-500" htmlFor="words">Describe who you want to find, in your own words</label>
+        <div className="flex flex-wrap gap-2">
+          <input id="words" className="!w-auto min-w-64 flex-1" placeholder="e.g. English language schools in Florida that welcome international students" maxLength={400} value={words} onChange={e => setWords(e.target.value)} />
+          <button className="btn" disabled={searching || words.trim().length < 3}>{searching && byWords ? 'Working…' : 'Find them'}</button>
+        </div>
+        <p className="text-xs text-slate-500">The assistant chooses the searches and the country from your words, and tells you what it searched for.</p>
+      </form>
+      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); setByWords(false); search(async () => {
         setError(''); setMessage('');
         const r = await findProspects(query, country, area);
         setError(r.error ?? ''); setMessage(r.message ?? '');
@@ -34,8 +51,13 @@ export function Finder({ rows, team, countries, builtIn, all, limits }: { limits
         <input className="!w-auto min-w-64 flex-1" placeholder="What? e.g. nursing colleges" aria-label="What to search for" value={query} onChange={e => setQuery(e.target.value)} />
         <input className="!w-56" placeholder="Where? e.g. Calgary (optional)" aria-label="Area" value={area} onChange={e => setArea(e.target.value)} />
         <select className="!w-44" aria-label="Country" value={country} onChange={e => setCountry(e.target.value)}>{countries.map(c => <option key={c}>{c}</option>)}</select>
-        <button className="btn" disabled={searching || !query.trim()}>{searching ? 'Searching…' : 'Search Google'}</button>
+        <button className="btn-quiet" disabled={searching || !query.trim()}>{searching && !byWords ? 'Searching…' : 'Search Google'}</button>
       </form>
+      {clash && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+        Your words mention <b>{clash}</b>, but the country box says <b>{country}</b>, so Google will look inside {country} and may find nothing.{' '}
+        {countries.includes(clash)
+          ? <button type="button" className="font-medium underline" onClick={() => setCountry(clash)}>Search in {clash} instead</button>
+          : <>{clash} isn’t in your list of countries yet. {limits ? 'Ask your admin to add it.' : 'Use “Add or remove a country” below to add it.'}</>}</p>}
       {limits && <p className="text-sm text-slate-500">{Math.max(0, limits.daily - limits.used)} of {limits.daily} searches left today · {limits.waiting} of {limits.cap} added schools waiting for your first call or email</p>}
       {!limits && <div className="text-sm">
         <button type="button" className="text-indigo-700 hover:underline" aria-expanded={managing} onClick={() => setManaging(!managing)}>{managing ? 'Done with countries' : '+ Add or remove a country'}</button>
@@ -53,7 +75,7 @@ export function Finder({ rows, team, countries, builtIn, all, limits }: { limits
             })}>✕</button>}</li>)}</ul>
         </div>}
       </div>}
-      {searching && <Thinking lines={5} steps={['Searching Google', 'Removing the ones you already have', 'Checking how well each one fits TopBrainer', 'Scoring them', 'Almost ready']} />}
+      {searching && <Thinking lines={5} steps={byWords ? ['Reading what you asked for', 'Choosing the searches', 'Searching Google', 'Removing the ones you already have', 'Scoring how well each one fits TopBrainer'] : ['Searching Google', 'Removing the ones you already have', 'Checking how well each one fits TopBrainer', 'Scoring them', 'Almost ready']} />}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {message && <p className="text-sm text-slate-600">{message}</p>}
       {rows.length > 0 && !limits && <label className="flex items-center gap-2 text-sm text-slate-500">When I click Add, give the prospect to

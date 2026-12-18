@@ -23,7 +23,7 @@ export default async function Find() {
     const owner = hit?.owner ? team.find(u => u.id === hit.owner)?.name : null;
     return { ...r, taken: hit ? (owner ? `Already with ${owner}` : 'Already in the company’s list') : null };
   });
-  return <Finder rows={marked} countries={countries} builtIn={BUILT_IN} all={who.admin ? ALL_COUNTRIES : []}
+  return <Finder rows={marked} names={ALL_COUNTRIES} countries={countries} builtIn={BUILT_IN} all={who.admin ? ALL_COUNTRIES : []}
     team={who.admin ? team.filter(u => u.active).map(u => ({ id: u.id, name: u.name })) : []}
     limits={who.admin ? null : { used, daily: who.daily, waiting, cap: who.cap }} />;
 }
