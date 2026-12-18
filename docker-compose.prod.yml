@@ -42,6 +42,8 @@ services:
       ACCESS_TOKEN_TTL: 12h
       WEBSOCKETS_ENABLED: "false"
       TELEMETRY: "false"
+      # Directus refuses requests ("under pressure") when its CPU is briefly busy; on this shared server that happened at start-up
+      PRESSURE_LIMITER_ENABLED: "false"
     volumes:
       - uploads:/directus/uploads
     healthcheck:
