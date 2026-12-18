@@ -122,8 +122,8 @@ export function SendEmail({ institution, contacts, draft, connected, team, schoo
           contacts={usable} team={team} everyone={school} taken={[target.email!.trim().toLowerCase(), ...addresses(bcc)]} />
         <Recipients label="Bcc (optional, hidden from the school)" placeholder="name@topbrainer.com" value={bcc} onChange={setBcc}
           contacts={[]} team={team} taken={[target.email!.trim().toLowerCase(), ...addresses(cc)]} />
-        <label className="block">Subject<input value={subject} onChange={e => setSubject(e.target.value)} /></label>
-        <label className="block">Message<textarea rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder="Write it here. Your signature is added automatically." /></label>
+        <label className="block">Subject<input dir="auto" value={subject} onChange={e => setSubject(e.target.value)} /></label>
+        <label className="block">Message<textarea dir="auto" rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder="Write it here. Your signature is added automatically." /></label>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn" disabled={pending || !subject.trim() || !body.trim()} onClick={() => { if (confirm(`Send this email to ${target.email}${cc.trim() ? `\nwith Cc: ${cc.trim()}` : ''}${bcc.trim() ? `\nwith Bcc: ${bcc.trim()}` : ''}?`)) run(() => sendEmail(institution, target.id, subject, body, cc, bcc, draft?.id ?? null), () => { setSubject(''); setBody(''); setCc(''); setBcc(''); }); }}>{pending ? 'Sending…' : 'Send'}</button>
         </div>

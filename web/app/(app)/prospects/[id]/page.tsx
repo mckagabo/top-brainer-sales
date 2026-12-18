@@ -4,6 +4,7 @@ import { mailboxOf, teammates } from '@/lib/mail';
 import { SendEmail } from '@/components/mail';
 import { ContactRow, OutcomeForm } from '@/components/prospect-forms';
 import { Assistant } from '@/components/assistant';
+import { languages } from '@/lib/languages';
 import { ResearchCard } from '@/components/research';
 import { PeopleCard } from '@/components/people';
 import { readResearch } from '@/lib/assistant';
@@ -54,7 +55,7 @@ export default async function Prospect({ params, searchParams }: { params: Promi
           </section>
         </div>
         <div className="space-y-5 lg:col-span-2">
-          <Assistant templates={templates.map(t => ({ id: t.id, name: t.name, kind: t.kind }))} defaults={pickDefaults(defaults, templates, me.id)} canSend={!!mailbox && contacts.some(c => c.email)} institution={id} drafts={drafts} contacts={contacts.map(c => ({ id: c.id, label: c.name || c.email || c.phone || 'Unnamed contact', email: c.email }))} blocked={p.opted_out} />
+          <Assistant languages={(await languages()).map(l => ({ code: l.code, name: l.name }))} templates={templates.map(t => ({ id: t.id, name: t.name, kind: t.kind }))} defaults={pickDefaults(defaults, templates, me.id)} canSend={!!mailbox && contacts.some(c => c.email)} institution={id} drafts={drafts} contacts={contacts.map(c => ({ id: c.id, label: c.name || c.email || c.phone || 'Unnamed contact', email: c.email }))} blocked={p.opted_out} />
           {!p.opted_out && <SendEmail school={p.name} team={team} institution={id} connected={mailbox?.address ?? null} draft={drafts.find(d => d.kind === 'email') ?? null}
             contacts={contacts.map(c => ({ id: c.id, name: c.name, role: c.role, email: c.email }))} />}
           <section className="card"><h2 className="mb-3 font-medium">Log the call</h2><OutcomeForm institution={id} stage={p.stage ?? ''} templates={scripts} used={scripts.some(t => t.id === scriptUsed) ? scriptUsed : 0} /></section>

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { assertAccess, currentUser, service, userGet } from '@/lib/directus';
 import { AssistantError, askN8n, buildPrompt, buildResearchPrompt, parseReply, parseResearch, readResearch, type Kind } from '@/lib/assistant';
 import { toE164 } from '@/lib/phone';
+import { languages } from '@/lib/languages';
 import { usableTemplate } from '@/lib/templates';
 import { apolloReveal, apolloSearch, domainOf, linkedinProfiles, websiteCandidates, type ApolloPerson, type Profile } from '@/lib/search';
 
@@ -10,7 +11,7 @@ type Result = { error?: string; ok?: boolean };
 
 export async function generateDraft(institution: number, kind: Kind, language: string, contactId: number | null, note: string, templateId: number | null = null): Promise<Result> {
   await assertAccess(institution);
-  if (!['script', 'email', 'linkedin'].includes(kind) || !['en', 'fr'].includes(language)) return { error: 'Invalid request.' };
+  if (!['script', 'email', 'linkedin'].includes(kind) || !(await languages()).some(l => l.code === language)) return { error: 'Invalid request.' };
   const user = await currentUser();
   const [p] = await userGet<{ opted_out: boolean }[]>(`/items/institutions?fields=opted_out&filter[id][_eq]=${institution}`);
   if (p.opted_out) return { error: 'This prospect asked not to be contacted.' };

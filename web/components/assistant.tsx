@@ -15,7 +15,7 @@ type Contact = { id: number; label: string; email: string | null };
 type Tpl = { id: number; name: string; kind: Kind };
 const TABS: [Kind, string][] = [['script', 'Call script'], ['email', 'Email'], ['linkedin', 'LinkedIn']];
 
-export function Assistant({ institution, drafts, contacts, blocked, canSend, templates, defaults }: { templates: Tpl[]; defaults: Partial<Record<Kind, number>>; canSend: boolean; institution: number; drafts: Draft[]; contacts: Contact[]; blocked: boolean }) {
+export function Assistant({ institution, drafts, contacts, blocked, canSend, templates, defaults, languages }: { languages: { code: string; name: string }[]; templates: Tpl[]; defaults: Partial<Record<Kind, number>>; canSend: boolean; institution: number; drafts: Draft[]; contacts: Contact[]; blocked: boolean }) {
   const [kind, setKind] = useState<Kind>('script');
   const [language, setLanguage] = useState('en');
   const [contact, setContact] = useState(contacts[0]?.id ?? 0);
@@ -38,8 +38,8 @@ export function Assistant({ institution, drafts, contacts, blocked, canSend, tem
           {contacts.length > 0 && <select aria-label="Contact" value={contact} onChange={e => setContact(Number(e.target.value))}>
             {contacts.map(c => <option key={c.id} value={c.id}>For {c.label}</option>)}
             <option value={0}>No specific person</option></select>}
-          <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)} className="!w-32">
-            <option value="en">English</option><option value="fr">French</option></select>
+          <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)} className="!w-48">
+            {languages.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
         </div>
         {options.length ? <select aria-label="Template" value={template} onChange={e => setChosen({ ...chosen, [kind]: Number(e.target.value) })}>
           <option value={0}>No template</option>
@@ -68,8 +68,8 @@ function Editor({ institution, draft, to, blocked }: { institution: number; draf
   const email = draft.kind === 'email';
   return (
     <div className="space-y-2 border-t border-slate-100 pt-3">
-      {email && <label className="block">Subject<input value={subject} onChange={e => { setSubject(e.target.value); setStatus(''); }} /></label>}
-      <textarea aria-label={email ? 'Email text' : draft.kind === 'linkedin' ? 'LinkedIn message' : 'Call script text'} rows={email ? 12 : draft.kind === 'linkedin' ? 6 : 18} value={body} onChange={e => { setBody(e.target.value); setStatus(''); }} />
+      {email && <label className="block">Subject<input dir="auto" value={subject} onChange={e => { setSubject(e.target.value); setStatus(''); }} /></label>}
+      <textarea aria-label={email ? 'Email text' : draft.kind === 'linkedin' ? 'LinkedIn message' : 'Call script text'} dir="auto" rows={email ? 12 : draft.kind === 'linkedin' ? 6 : 18} value={body} onChange={e => { setBody(e.target.value); setStatus(''); }} />
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn-quiet" disabled={pending} onClick={() => start(async () => {
           const r = await saveDraft(institution, draft.id, subject, body);

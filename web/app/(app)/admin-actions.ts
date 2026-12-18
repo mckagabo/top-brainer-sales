@@ -7,6 +7,7 @@ import { buyNumber, connectNumber, syncNumbers } from '@/lib/twilio-api';
 import { currentUser } from '@/lib/directus';
 import { sendAccessEmail } from '@/lib/mail';
 import { saveAccess } from '@/lib/prospecting';
+import { checkNewLanguage } from '@/lib/languages';
 
 /** Emails the link if it can. The link is shown either way, so a mail problem never blocks the admin. */
 async function deliver(name: string, email: string, reset: boolean, link: string, lead = '') {
@@ -95,6 +96,18 @@ const actions: Record<string, (f: FormData, team: Person[]) => Promise<AdminStat
     const enabled = s(f, 'enabled') === 'on';
     await saveAccess(p.id, { enabled, daily, cap });
     return { message: enabled ? `Saved. ${p.name} can search for prospects.` : `Saved. ${p.name} can’t search for prospects.` };
+  },
+  async addLanguage(f) {
+    const name = s(f, 'name').replace(/\s+/g, ' '), prompt = s(f, 'prompt');
+    try { await checkNewLanguage(name, prompt); } catch (e) { throw new UserError((e as Error).message); }
+    await service('POST', '/items/languages', { name, prompt: prompt || null });
+    return { message: `${name} added. Agents can choose it now.` };
+  },
+  async removeLanguage(f) {
+    const id = Number(s(f, 'id'));
+    if (!Number.isSafeInteger(id)) throw new UserError('Invalid language.');
+    await service('DELETE', `/items/languages/${id}`);
+    return { message: 'Removed.' };
   },
   async sync() {
     const n = await syncNumbers();

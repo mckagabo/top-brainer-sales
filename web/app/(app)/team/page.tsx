@@ -32,6 +32,7 @@ export default async function Team() {
         <span className="mr-auto flex items-center gap-2 text-sm text-slate-500">
           <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${online.length ? 'bg-brand motion-safe:animate-pulse' : 'bg-slate-300'}`} />
           {online.length ? `${online.length} agent${online.length > 1 ? 's' : ''} online: ${online.map(u => u.name).join(', ')}` : 'No agents online right now'}</span>
+        <a className="btn-quiet" href="/team/languages">Languages</a>
         <a className="btn-quiet" href="/team/email">Email settings</a></div>
       <section className="card">
         <h2 className="mb-3 font-medium">Add an agent</h2>

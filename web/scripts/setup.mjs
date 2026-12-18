@@ -55,6 +55,7 @@ const collections = {
   app_mail: { icon: 'outgoing_mail', fields: [ str('address'), str('from_name'), str('host'), num('port'), txt('password_enc') ] },
   search_access: { icon: 'manage_search', fields: [ str('user_id'), bool('enabled'), num('daily_limit'), num('untouched_cap') ] },
   search_log: { icon: 'history', fields: [ str('user_id'), { field: 'searched_at', type: 'timestamp', schema: {}, meta: { interface: 'datetime' } } ] },
+  languages: { icon: 'translate', fields: [ str('name'), str('prompt') ] },
   presence: { icon: 'sensors', fields: [ str('user_id'), { field: 'last_seen', type: 'timestamp', schema: {}, meta: { interface: 'datetime' } } ] },
   packages: { icon: 'sell', fields: [ str('name'), num('annual_usd', 'float'), num('monthly_usd', 'float'), txt('scope') ] },
 };
