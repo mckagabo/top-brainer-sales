@@ -38,8 +38,8 @@ export function Finder({ rows, team, countries, builtIn, all, names, limits }: {
       }); }}>
         <label className="block text-sm text-slate-500" htmlFor="words">Describe who you want to find, in your own words</label>
         <div className="flex flex-wrap gap-2">
-          <input id="words" className="!w-auto min-w-64 flex-1" placeholder="e.g. English language schools in Florida that welcome international students" maxLength={400} value={words} onChange={e => setWords(e.target.value)} />
-          <button className="btn" disabled={searching || words.trim().length < 3}>{searching && byWords ? 'Working…' : 'Find them'}</button>
+          <input id="words" className="sm:!w-auto sm:min-w-64 sm:flex-1" placeholder="e.g. English schools in Florida" maxLength={400} value={words} onChange={e => setWords(e.target.value)} />
+          <button className="btn max-sm:w-full" disabled={searching || words.trim().length < 3}>{searching && byWords ? 'Working…' : 'Find them'}</button>
         </div>
         <p className="text-xs text-slate-500">The assistant chooses the searches and the country from your words, and tells you what it searched for.</p>
       </form>
@@ -48,10 +48,10 @@ export function Finder({ rows, team, countries, builtIn, all, names, limits }: {
         const r = await findProspects(query, country, area);
         setError(r.error ?? ''); setMessage(r.message ?? '');
       }); }}>
-        <input className="!w-auto min-w-64 flex-1" placeholder="What? e.g. nursing colleges" aria-label="What to search for" value={query} onChange={e => setQuery(e.target.value)} />
-        <input className="!w-56" placeholder="Where? e.g. Calgary (optional)" aria-label="Area" value={area} onChange={e => setArea(e.target.value)} />
-        <select className="!w-44" aria-label="Country" value={country} onChange={e => setCountry(e.target.value)}>{countries.map(c => <option key={c}>{c}</option>)}</select>
-        <button className="btn-quiet" disabled={searching || !query.trim()}>{searching && !byWords ? 'Searching…' : 'Search Google'}</button>
+        <input className="sm:!w-auto sm:min-w-64 sm:flex-1" placeholder="What? e.g. nursing colleges" aria-label="What to search for" value={query} onChange={e => setQuery(e.target.value)} />
+        <input className="sm:!w-56" placeholder="Where? e.g. Calgary (optional)" aria-label="Area" value={area} onChange={e => setArea(e.target.value)} />
+        <select className="sm:!w-44" aria-label="Country" value={country} onChange={e => setCountry(e.target.value)}>{countries.map(c => <option key={c}>{c}</option>)}</select>
+        <button className="btn-quiet max-sm:w-full max-sm:py-2.5" disabled={searching || !query.trim()}>{searching && !byWords ? 'Searching…' : 'Search Google'}</button>
       </form>
       {clash && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
         Your words mention <b>{clash}</b>, but the country box says <b>{country}</b>, so Google will look inside {country} and may find nothing.{' '}
@@ -79,17 +79,17 @@ export function Finder({ rows, team, countries, builtIn, all, names, limits }: {
       {error && <p className="text-sm text-red-600">{error}</p>}
       {message && <p className="text-sm text-slate-600">{message}</p>}
       {rows.length > 0 && !limits && <label className="flex items-center gap-2 text-sm text-slate-500">When I click Add, give the prospect to
-        <select className="!w-52" value={owner} onChange={e => setOwner(e.target.value)}><option value="">Nobody yet</option>
+        <select className="sm:!w-52" value={owner} onChange={e => setOwner(e.target.value)}><option value="">Nobody yet</option>
           {team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>}
       <ul className="space-y-2">{[...rows].sort((a, b) => Number(!!a.taken) - Number(!!b.taken) || rank(a.fit) - rank(b.fit)).map(r => (
         <li key={r.id} className="card flex flex-wrap items-start gap-3 text-sm">
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 basis-full space-y-1 sm:flex-1 sm:basis-0">
             <p className="font-medium">{r.name} <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${r.taken ? tone.Low : tone[r.fit ?? ''] ?? tone.Low}`}>{r.taken ?? (r.fit ? `${r.fit} fit` : 'Not scored')}</span></p>
             {r.why && <p>{r.why}</p>}
             <p className="text-slate-500">{[r.address, r.phone].filter(Boolean).join(' · ')}{r.website && <> · <a className="text-indigo-700 hover:underline" href={r.website} target="_blank" rel="noreferrer">Website</a></>}</p>
           </div>
-          {!r.taken && <button className="btn" disabled={saving} onClick={() => act(r.id, true)}>Add</button>}
-          <button className="btn-quiet" disabled={saving} onClick={() => act(r.id, false)}>Skip</button>
+          {!r.taken && <button className="btn max-sm:flex-1 max-sm:py-2.5" disabled={saving} onClick={() => act(r.id, true)}>Add</button>}
+          <button className="btn-quiet max-sm:flex-1 max-sm:py-2.5" disabled={saving} onClick={() => act(r.id, false)}>Skip</button>
         </li>))}</ul>
       {!rows.length && <p className="text-sm text-slate-500">Nothing waiting for you. Search above, and the results will stay here until you add or skip them.</p>}
     </div>

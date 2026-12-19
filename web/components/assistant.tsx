@@ -29,9 +29,9 @@ export function Assistant({ institution, drafts, contacts, blocked, canSend, tem
   const label = kind === 'script' ? 'script' : kind === 'email' ? 'email' : 'message';
   return (
     <section className="card space-y-3 text-sm">
-      <div className="flex items-center gap-2"><h2 className="mr-auto text-base font-medium">Assistant</h2>
+      <div className="flex flex-wrap items-center gap-2"><h2 className="mr-auto text-base font-medium">Assistant</h2>
         {TABS.map(([k, t]) => <button key={k} type="button" disabled={pending} aria-pressed={k === kind}
-          className={k === kind ? 'btn !py-1.5' : 'btn-quiet'} onClick={() => { setKind(k); setError(''); }}>{t}</button>)}
+          className={`whitespace-nowrap ${k === kind ? 'btn !py-1.5' : 'btn-quiet'}`} onClick={() => { setKind(k); setError(''); }}>{t}</button>)}
       </div>
       {blocked ? <p className="text-slate-500">This prospect asked not to be contacted.</p> : <>
         <div className="flex gap-2">

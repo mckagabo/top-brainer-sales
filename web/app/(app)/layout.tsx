@@ -6,6 +6,7 @@ import { Softphone } from '@/components/softphone';
 import { ThemeSwitch } from '@/components/theme';
 import { Logo } from '@/components/logo';
 import { Heartbeat } from '@/components/presence';
+import { NavMenu } from '@/components/nav-menu';
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const [{ admin, enabled: canSearch }, [open]] = await Promise.all([searcher(user.id),
@@ -16,21 +17,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <Softphone>
       <Heartbeat />
       <header className="border-b border-slate-200 bg-surface">
-        <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-sm">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 text-sm">
           <Link href="/" aria-label="TopBrainer Sales, home"><Logo /></Link>
-          <Link href="/dashboard" className="hover:text-indigo-600">Dashboard</Link>
-          <Link href="/" className="hover:text-indigo-600">Prospects</Link>
-          <Link href="/tasks" className="hover:text-indigo-600">Tasks{openTasks > 0 && ` (${openTasks})`}</Link>
-          <Link href="/templates" className="hover:text-indigo-600">Templates</Link>
-          <Link href="/email" className="hover:text-indigo-600">My email</Link>
-          {canSearch && <Link href="/find" className="hover:text-indigo-600">Find prospects</Link>}
-          {admin && <>
-            <Link href="/team" className="hover:text-indigo-600">Team</Link>
-            <Link href="/numbers" className="hover:text-indigo-600">Phone numbers</Link>
-          </>}
-          <ThemeSwitch className="ml-auto" />
-          <span className="text-slate-500">{user.first_name || user.email}</span>
-          <form action={logout}><button className="btn-quiet">Sign out</button></form>
+          <NavMenu>
+            <Link href="/dashboard" className="py-2.5 hover:text-indigo-600 md:py-0">Dashboard</Link>
+            <Link href="/" className="py-2.5 hover:text-indigo-600 md:py-0">Prospects</Link>
+            <Link href="/tasks" className="py-2.5 hover:text-indigo-600 md:py-0">Tasks{openTasks > 0 && ` (${openTasks})`}</Link>
+            <Link href="/templates" className="py-2.5 hover:text-indigo-600 md:py-0">Templates</Link>
+            <Link href="/email" className="py-2.5 hover:text-indigo-600 md:py-0">My email</Link>
+            {canSearch && <Link href="/find" className="py-2.5 hover:text-indigo-600 md:py-0">Find prospects</Link>}
+            {admin && <>
+              <Link href="/team" className="py-2.5 hover:text-indigo-600 md:py-0">Team</Link>
+              <Link href="/numbers" className="py-2.5 hover:text-indigo-600 md:py-0">Phone numbers</Link>
+            </>}
+            <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-3 md:contents">
+              <ThemeSwitch className="md:ml-auto" />
+              <span className="text-slate-500">{user.first_name || user.email}</span>
+              <form action={logout}><button className="btn-quiet">Sign out</button></form>
+            </div>
+          </NavMenu>
         </nav>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 pb-32">{children}</main>

@@ -34,17 +34,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{tiles.map(([label, n]) => (
         <div key={label} className={`card ${label === 'Deals won' ? '!border-brand/40 !bg-brand/10' : ''}`}>
           <p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-3xl font-semibold tabular-nums">{n}</p></div>))}</div>
-      <div className="grid gap-6 lg:grid-cols-5">
-        <section className="card space-y-5 lg:col-span-2"><h2 className="font-medium">Deals by status</h2>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <section className="card min-w-0 space-y-5 lg:col-span-2"><h2 className="font-medium">Deals by status</h2>
           {groups.map(g => <div key={g.title} className="space-y-2">
             <div className="flex justify-between text-sm font-medium"><span>{g.title}</span><span className="tabular-nums">{g.count}</span></div>
-            {g.stages.map(s => <Link key={s.name} href={`/?stage=${encodeURIComponent(s.name)}`} className="grid grid-cols-[9.5rem_1fr_2rem] items-center gap-2 text-xs text-slate-500 hover:text-slate-900">
+            {g.stages.map(s => <Link key={s.name} href={`/?stage=${encodeURIComponent(s.name)}`} className="grid grid-cols-[7rem_1fr_2rem] items-center sm:grid-cols-[9.5rem_1fr_2rem] gap-2 text-xs text-slate-500 hover:text-slate-900">
               <span>{s.name}</span>
               <span className="h-2 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-brand" style={{ width: s.count ? `${Math.max(3, (s.count / max) * 100)}%` : 0 }} /></span>
               <span className="text-right tabular-nums">{s.count}</span></Link>)}
           </div>)}
         </section>
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <div className="flex flex-wrap items-center gap-2 text-sm"><span className="mr-auto font-medium">Team activity</span>
             {(Object.keys(PERIODS) as Period[]).map(p => <Link key={p} href={`/dashboard?period=${p}`} className={p === period ? 'btn !py-1.5' : 'btn-quiet'}>{PERIODS[p]}</Link>)}</div>
           <div className="grid grid-cols-2 gap-3">{activity.map(([label, n]) => (

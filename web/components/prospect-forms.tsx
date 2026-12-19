@@ -31,19 +31,21 @@ export function ContactRow({ institution, name, contact, blocked }: { institutio
   );
   if (!contact) return <button className="btn-quiet" onClick={() => setEditing(true)}>+ Add contact</button>;
   return (
-    <div className="flex items-center gap-3 text-sm">
-      <div className="min-w-0 flex-1">
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
         <p className="font-medium">{contact.name || contact.email || 'Unnamed contact'}
           {contact.is_main && <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-normal text-green-800">Main contact</span>}</p>
         <p className="break-words text-slate-500">{[contact.role, contact.phone || 'No phone number', contact.name && contact.email].filter(Boolean).join(' · ')}</p>
         {!contact.is_main && contact.email && <button type="button" className="text-xs text-indigo-700 hover:underline disabled:opacity-40" disabled={marking}
           onClick={async () => { setMarking(true); try { const r = await setMainContact(institution, contact.id); if (r.error) alert(r.error); } finally { setMarking(false); } }}>Make main contact</button>}
       </div>
-      {contact.linkedin && /^https:\/\//.test(contact.linkedin) && <a className="btn-quiet" href={contact.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
-      <button className="btn-quiet" onClick={() => setEditing(true)}>{contact.phone ? 'Edit' : 'Add phone'}</button>
-      {contact.phone && <button className="btn" disabled={blocked || !phone.ready || phone.busy}
+      <div className="flex w-full gap-2 sm:w-auto">
+      {contact.linkedin && /^https:\/\//.test(contact.linkedin) && <a className="btn-quiet max-sm:flex-1 max-sm:py-2.5 max-sm:text-center" href={contact.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
+      <button className="btn-quiet max-sm:flex-1 max-sm:py-2.5" onClick={() => setEditing(true)}>{contact.phone ? 'Edit' : 'Add phone'}</button>
+      {contact.phone && <button className="btn max-sm:flex-1 max-sm:py-2.5" disabled={blocked || !phone.ready || phone.busy}
         title={blocked ? 'Do not call' : phone.ready ? '' : phone.message}
         onClick={() => phone.call(institution, contact.id, contact.name || name)}>Call</button>}
+      </div>
     </div>
   );
 }

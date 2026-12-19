@@ -81,20 +81,20 @@ export function Softphone({ children }: { children: React.ReactNode }) {
       {children}
       {active ? (
         <div className="fixed inset-x-0 bottom-4 mx-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border border-neutral-700 bg-neutral-900 p-4 text-white shadow-lg">
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1"><p className="truncate font-medium">{active.label}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-0 basis-full sm:flex-1 sm:basis-0"><p className="truncate font-medium">{active.label}</p>
               <p className="text-xs text-neutral-300">{active.phase === 'ringing-in' ? 'Incoming call' : live ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : 'Calling…'}</p></div>
             {active.phase === 'ringing-in' ? <>
-              <button className="btn !bg-green-600 !text-white" onClick={() => { active.call.accept(); if (active.institution) router.push(`/prospects/${active.institution}`); }}>Answer</button>
-              <button className="btn !bg-[#dc2626] !text-white" onClick={() => { active.call.reject(); setActive(null); }}>Decline</button>
+              <button className="btn max-sm:flex-1 max-sm:py-3 !bg-green-600 !text-white" onClick={() => { active.call.accept(); if (active.institution) router.push(`/prospects/${active.institution}`); }}>Answer</button>
+              <button className="btn max-sm:flex-1 max-sm:py-3 !bg-[#dc2626] !text-white" onClick={() => { active.call.reject(); setActive(null); }}>Decline</button>
             </> : <>
-              {live && <><button className="btn !bg-neutral-700 !text-white" onClick={() => { active.call.mute(!muted); setMuted(!muted); }}>{muted ? 'Unmute' : 'Mute'}</button>
-                <button className="btn !bg-neutral-700 !text-white" onClick={() => setKeys(!keys)}>Keypad</button></>}
-              <button className="btn !bg-[#dc2626] !text-white" onClick={() => active.call.disconnect()}>Hang up</button>
+              {live && <><button className="btn max-sm:flex-1 max-sm:py-3 !bg-neutral-700 !text-white" onClick={() => { active.call.mute(!muted); setMuted(!muted); }}>{muted ? 'Unmute' : 'Mute'}</button>
+                <button className="btn max-sm:flex-1 max-sm:py-3 !bg-neutral-700 !text-white" onClick={() => setKeys(!keys)}>Keypad</button></>}
+              <button className="btn max-sm:flex-1 max-sm:py-3 !bg-[#dc2626] !text-white" onClick={() => active.call.disconnect()}>Hang up</button>
             </>}
           </div>
           {live && keys && <div className="mt-3 grid grid-cols-3 gap-2">{'123456789*0#'.split('').map(k =>
-            <button key={k} className="rounded-md bg-neutral-700 py-2 hover:bg-neutral-600" onClick={() => active.call.sendDigits(k)}>{k}</button>)}</div>}
+            <button key={k} className="rounded-md bg-neutral-700 py-3 hover:bg-neutral-600 sm:py-2" onClick={() => active.call.sendDigits(k)}>{k}</button>)}</div>}
         </div>
       ) : message && (
         <div className="fixed inset-x-0 bottom-4 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full bg-amber-100 px-4 py-2 text-xs text-amber-900">{message}</div>
