@@ -11,6 +11,7 @@ export function AddProspect({ team, me }: { team: { id: string; name: string }[]
       const data = new FormData(e.currentTarget);
       startTransition(() => action(data));
     }}>
+      
       <h1 className="text-xl font-semibold">Add a prospect</h1>
       <div className="card space-y-3">
         <label className="block">School or organization<input name="name" placeholder="e.g. ABC Nursing College" autoFocus /></label>
